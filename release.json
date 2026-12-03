@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "skills": {
-    "rw-av-semantic-qa": "0.1.2",
+    "rw-av-semantic-qa": "0.1.3",
     "rw-change-brief": "0.1.1",
     "rw-delivery-audit": "0.1.2",
     "rw-project-archive": "0.1.2",
     "rw-script-writing": "0.1.0",
     "rw-visual-production": "0.1.3",
-    "rw-visual-regression": "0.1.5",
-    "rw-voiceover-audit": "0.1.3",
+    "rw-visual-regression": "0.1.6",
+    "rw-voiceover-audit": "0.1.4",
     "rw-voiceover-production": "0.1.1"
   }
 }

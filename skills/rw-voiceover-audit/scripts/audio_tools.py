@@ -102,7 +102,7 @@ def window_parameters(start, end, silence_db, silence_min, seam_at):
 def fresh_output(root, output_dir):
     output = local_path(output_dir)
     no_links(output)
-    if output.is_relative_to(root) or output.exists():
+    if output.resolve().is_relative_to(root) or output.exists():
         raise VoiceError('输出必须在原项目之外的全新目录')
     return output
 

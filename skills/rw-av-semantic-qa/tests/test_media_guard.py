@@ -1,7 +1,7 @@
 """Checks of local tool selection and the sampler's input boundary."""
 
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import subprocess
 import sys
 import tempfile
@@ -13,10 +13,21 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import media_guard
 import media_sampler
+import qa_io
 from qa_io import QAError, scoped_path
 
 
 class MediaBoundaryTests(unittest.TestCase):
+    def test_short_alias_matching_uses_only_the_authorized_root(self):
+        root = PureWindowsPath("C:" + "/Full Directory/Original Media")
+        alias = PureWindowsPath("C:" + "/FULLDI~1/ORIGIN~1")
+        mixed = alias.parent / root.name / "clip.mp4"
+        with patch.object(qa_io, "windows_short_path", return_value=alias) as short_path:
+            self.assertTrue(qa_io.within_lexical_root(mixed, root))
+            short_path.assert_called_once_with(root)
+            self.assertFalse(qa_io.within_lexical_root(alias.parent, root))
+            self.assertFalse(qa_io.within_lexical_root(alias.parent / "ORIGIN~2/clip.mp4", root))
+
     def test_tool_lookup_uses_absolute_path_entries_only(self):
         with tempfile.TemporaryDirectory() as directory:
             executable = Path(directory) / ('sample-tool.exe' if os.name == 'nt' else 'sample-tool')

@@ -32,10 +32,35 @@ def root_path(raw):
     return path.resolve()
 
 
+def windows_short_path(root):
+    if os.name != "nt":
+        return None
+    from ctypes import create_unicode_buffer, windll
+
+    short_name = create_unicode_buffer(32768)
+    length = windll.kernel32.GetShortPathNameW(str(root), short_name, len(short_name))
+    if 0 < length < len(short_name):
+        return Path(short_name.value)
+    return None
+
+
+def within_lexical_root(path, root):
+    if path.is_relative_to(root):
+        return True
+    if len(path.parts) < len(root.parts):
+        return False
+    # Derive aliases from the authorized root only, before probing the candidate path.
+    short = windows_short_path(root)
+    if not short or len(short.parts) != len(root.parts):
+        return False
+    return all(part.casefold() in (full.casefold(), alias.casefold())
+               for part, full, alias in zip(path.parts, root.parts, short.parts))
+
+
 def scoped_path(raw,base,roots):
     raw=Path(raw)
     path=local_path(raw if raw.is_absolute() else base/raw)
-    if not any(path.is_relative_to(r) for r in roots):raise VisualError("路径越出允许读取范围")
+    if not any(within_lexical_root(path,r) for r in roots):raise VisualError("路径越出允许读取范围")
     no_links(path)
     resolved=path.resolve()
     if not any(resolved.is_relative_to(r) for r in roots):raise VisualError("解析后的路径越界")

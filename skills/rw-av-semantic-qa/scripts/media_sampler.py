@@ -24,7 +24,7 @@ def run_media(command):
 def sample(project_root,input_path,output_dir,basis,times):
     root=root_path(project_root);source=scoped_path(input_path,root,[root])
     output=local_path(output_dir);no_links(output)
-    if output.is_relative_to(root):raise QAError("采样输出必须位于原项目之外")
+    if output.resolve().is_relative_to(root):raise QAError("采样输出必须位于原项目之外")
     if output.exists():raise QAError("输出目录已存在，使用新目录保留旧证据")
     if not source.is_file():raise QAError("源视频不存在")
     if not isinstance(basis,str) or not basis.strip():raise QAError("需要明确版本与时间坐标")

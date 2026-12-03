@@ -182,7 +182,7 @@ def compare(data,project_root,evidence_roots,output_dir):
     if DEPENDENCY_ERROR is not None:raise VisualError('图像依赖不可用：'+DEPENDENCY_ERROR)
     validate(data);root=root_path(project_root);roots=[root,*[root_path(p) for p in evidence_roots]]
     output=local_path(output_dir);no_links(output)
-    if output.is_relative_to(root) or output.exists():raise VisualError('输出必须在原项目之外的新目录')
+    if output.resolve().is_relative_to(root) or output.exists():raise VisualError('输出必须在原项目之外的新目录')
     output.mkdir(parents=True,exist_ok=False)
     report={'schema_version':'1.0','files':{},'task':{},'technical':[],'checks':[],'audio':{},'limits':['不是全片或人工审美验收','像素改变／相同均不证明对象语义','阈值属于本次任务，不是通用标准','仅所列区间与 ROI；未定义区域未自动锁定'],'user_acceptance':'not_assigned_by_this_tool','whole_work_reviewed':False}
     identities={};metadata={};paths={};before_stats={}
