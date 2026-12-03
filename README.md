@@ -60,4 +60,6 @@ python -m venv .venv
 .venv/bin/python -B scripts/test_all.py
 ```
 
-On Windows PowerShell, use `& .\.venv\Scripts\python.exe` in place of `.venv/bin/python`. Run the example with the same interpreter. The runner reports any skips as incomplete. Automated tests use synthetic media and records. Windows and Linux are covered by the release checks. macOS and model-backed ASR have yet to be tested for this release. Listening, visual judgment and creator acceptance require their own evidence. [Dependency terms](THIRD_PARTY.md)
+On Windows PowerShell, use `& .\.venv\Scripts\python.exe` in place of `.venv/bin/python`. Run the example with the same interpreter. The runner reports any skips as incomplete. Automated tests use synthetic media and records. GitHub Actions runs the full suite on Windows and Linux.
+
+The archive skill's written procedure was exercised on a disposable Windows project, including authorized staging, restoration, permanent deletion, and interrupted operations. Physical cross-volume recovery and cleanup of real projects have yet to be tested. macOS, model-backed ASR, and third-party rendering of a real project also remain unverified. Listening, visual judgment and creator acceptance require their own evidence. [Dependency terms](THIRD_PARTY.md)

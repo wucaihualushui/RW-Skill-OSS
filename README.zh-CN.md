@@ -60,4 +60,6 @@ python -m venv .venv
 .venv/bin/python -B scripts/test_all.py
 ```
 
-Windows PowerShell 将 `.venv/bin/python` 换成 `& .\.venv\Scripts\python.exe`。运行示例时使用同一个解释器。测试按包独立运行，出现跳过会报告为全量验证未完成。发行检查覆盖 Windows、Linux 和合成媒体。macOS 和实际 ASR 模型运行尚未验证。实听、实际观看和创作者确认各自需要证据。 [依赖许可证范围](THIRD_PARTY.md)
+Windows PowerShell 将 `.venv/bin/python` 换成 `& .\.venv\Scripts\python.exe`。运行示例时使用同一个解释器。测试按包独立运行，出现跳过会报告为全量验证未完成。自动测试使用合成媒体和记录，GitHub Actions 在 Windows 和 Linux 上运行全量测试。
+
+归档 Skill 的文字流程已在一次性 Windows 合成项目中实操，覆盖授权暂存、恢复、永久删除和操作中断。物理跨卷恢复、真实项目清理、macOS、实际 ASR 模型和第三方编辑器中的真实项目渲染尚未验证。实听、实际观看和创作者确认各自需要证据。 [依赖许可证范围](THIRD_PARTY.md)
