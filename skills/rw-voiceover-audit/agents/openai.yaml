@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 口播录音审查"
+  short_description: "只读核对重读、口误疑点与语音接缝，区分真实听辨和转写并生成复听定位表"
+  default_prompt: "使用 $rw-voiceover-audit 只读审查指定版本口播，分开报告人工确认、ASR 疑点与技术异常，提供复听位置。"

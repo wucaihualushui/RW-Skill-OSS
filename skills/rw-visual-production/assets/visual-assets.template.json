@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "project_id": null,
+  "assets": [
+    {
+      "id": null,
+      "subject_id": null,
+      "mode": null,
+      "source": {"path_or_url": null, "version": null, "evidence": null, "files_and_sha256": [{"path": null, "sha256": null}]},
+      "format_and_runtime": null,
+      "animation_name_and_duration": null,
+      "subject_selection": {"bone_roots": [], "weighted_attachment_notes": null, "slot_rules": []},
+      "bounds_method": {"sample_times": [], "alpha_threshold": null, "padding": null, "edge_observations": null}
+    }
+  ],
+  "instances": [
+    {
+      "id": null,
+      "shot_id": null,
+      "subject_id": null,
+      "asset_id": null,
+      "time_window": {"start": null, "end": null, "basis": null},
+      "actual_mode": null,
+      "motion_kind": null,
+      "selection_reason": null,
+      "draw_path": null,
+      "layout": {"region_id": null, "viewport": null, "crop": null, "scale": null, "position": null, "anchor": null},
+      "optical_balance": {"face": null, "torso": null, "silhouette_and_pose": null, "screen_fraction": null, "spacing": null},
+      "observations": {"source_version": null, "coverage": null, "evidence": [], "loop_and_edges": null, "status": "pending"}
+    }
+  ]
+}

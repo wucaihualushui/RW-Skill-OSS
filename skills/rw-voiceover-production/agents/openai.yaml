@@ -1,0 +1,4 @@
+interface:
+  display_name: "真人口播精剪"
+  short_description: "精剪真人原声或修复指定版本的口播，保留时间映射。"
+  default_prompt: "使用 $rw-voiceover-production 按当前录音、定稿和授权范围制作可复听的口播。"

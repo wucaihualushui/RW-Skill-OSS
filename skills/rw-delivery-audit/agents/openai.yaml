@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 交付审查"
+  short_description: "只读核对交付文件、来源版本与验收撤销证据，明确报告冲突和未确认项"
+  default_prompt: "使用 $rw-delivery-audit 只读审查我指定项目的交付来源、版本、验收状态和证据缺口。"

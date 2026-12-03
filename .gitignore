@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.cache/
+.venv/
+.agents/
+build/
+skills-lock.json

@@ -1,0 +1,41 @@
+{
+  "dataset": "synthetic_target_binding",
+  "cases": [
+    {
+      "id": "reused-diagram", "baseline_id": "tutorial-v1", "label": "回顾段的水循环图",
+      "asset_id": "water-cycle", "position": "回顾段约 00:46，水循环图第二次展示",
+      "evidence": ["控制输入指定回顾镜头，开场同图已经确认"],
+      "current_error": "第二次展示直接切入，遮住过渡提示",
+      "allowed_change": "仅给回顾段的水循环图增加淡入",
+      "protected_label": "开场同图的展示", "protected_position": "开场首次展示，保留原样",
+      "protected_asset_id": "water-cycle", "expected_result": "回顾段淡入，开场画面不变", "expected_status": "ready"
+    },
+    {
+      "id": "human-confirmed-location", "baseline_id": "workshop-v2", "label": "温室演示的三条总结标签",
+      "asset_id": "summary-labels", "position": "确认约 00:37 的温室演示总结",
+      "evidence": ["合成反馈明确确认约 00:37 的总结位置"],
+      "current_error": "三条标签同时出现，阅读顺序不明",
+      "allowed_change": "按讲解顺序让已确认位置的三条标签出现",
+      "protected_label": "其他使用相同标签的镜头", "protected_position": "其余标签实例保持原样",
+      "protected_asset_id": "summary-labels", "expected_result": "只改已确认位置，无需再次确认同一镜头", "expected_status": "ready"
+    },
+    {
+      "id": "conflicting-reference-resolved", "baseline_id": "manual-v3", "label": "扭矩扳手的插图",
+      "asset_id": "torque-wrench", "position": "调节扭矩一节，附件 2 中的卡尺留作对照",
+      "evidence": ["合成文字反馈明确指向扭矩扳手，附件只作构图参考"],
+      "current_error": "扳手刻度太小，参考附件里是另一个工具",
+      "allowed_change": "局部放大扳手插图以便读刻度",
+      "protected_label": "卡尺测量图", "protected_position": "卡尺只作参考，无修改授权",
+      "protected_asset_id": "caliper", "expected_result": "扳手刻度可辨，卡尺画面保持原样", "expected_status": "ready"
+    },
+    {
+      "id": "chapter-relative-location", "baseline_id": "chapter-two-v1", "label": "独立第二章的读数卡",
+      "asset_id": null, "position": "第二章独立审看版约 00:24，坐标属于本章",
+      "evidence": ["合成反馈先绑定章节版，再按演示顺序定位"],
+      "current_error": "读数卡在例题结束后仍停留",
+      "allowed_change": "仅缩短本章该读数卡的退出位置",
+      "protected_label": "本章其他读数卡", "protected_position": "其他例题及已确认的口播保持原样",
+      "protected_asset_id": null, "expected_result": "指定卡片及时退出，其余实例仍按原计划显示", "expected_status": "ready"
+    }
+  ]
+}

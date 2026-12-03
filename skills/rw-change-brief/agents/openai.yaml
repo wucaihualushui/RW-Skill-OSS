@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 精准修改任务"
+  short_description: "把自然语言反馈变成范围明确、保护已确认内容且可验收的 AI 修改指令"
+  default_prompt: "使用 $rw-change-brief 将我的反馈整理成可直接转交的修改任务，保留范围、保护项和待确认信息。"

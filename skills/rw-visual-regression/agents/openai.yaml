@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 画面回归检查"
+  short_description: "只读对比修改目标和保护区域，核对实际帧、退场残留、参数与音轨并明确证据边界"
+  default_prompt: "使用 $rw-visual-regression 只读比较指定前后版本，检查目标修改与保护范围，生成有时间码和证据的回归报告。"

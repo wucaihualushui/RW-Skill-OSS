@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 视频文案创作"
+  short_description: "结合项目证据讨论视频观点、设计大纲、写逐字稿并按范围改稿"
+  default_prompt: "使用 $rw-script-writing，根据本期材料和已有创作决定，按我当前要求讨论、设计结构、写稿或修改文案。"

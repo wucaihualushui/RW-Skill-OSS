@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "project_id": null,
+  "version": null,
+  "audience_and_visual_goal": null,
+  "references": [],
+  "general_method": {
+    "color_responsibilities": [],
+    "information_hierarchy": [],
+    "component_reuse": [],
+    "spacing_and_subject_balance": []
+  },
+  "game_style": {
+    "name": null,
+    "source_records": [],
+    "asset_ids": [],
+    "visual_language": []
+  },
+  "project_configuration": {
+    "canvas": {"width": null, "height": null, "preview_fps": 60, "delivery_fps": null},
+    "colors": {"background": null, "primary_text": null, "secondary_text": null, "accent": null},
+    "fonts": [
+      {"family": null, "file": null, "fallbacks": [], "source_evidence": null, "load_verified": null}
+    ],
+    "text_levels": [
+      {"id": null, "font_family": null, "weight": null, "size_px": null, "line_height": null, "color_role": null}
+    ],
+    "regions": [
+      {"id": null, "purpose": null, "rect_xywh": null, "coordinate_space": "canvas_pixels"}
+    ],
+    "safe_areas": [
+      {"id": null, "purpose": null, "rect_xywh": null}
+    ],
+    "components": [
+      {"id": null, "type": null, "geometry": {}, "text_level_id": null, "color_roles": [], "allowed_overrides": []}
+    ],
+    "layer_order": [
+      {"id": null, "purpose": null, "order": null, "motion_clock": null}
+    ],
+    "chapter_variants": [
+      {"chapter_id": null, "inherits_version": null, "component_ids": [], "parameter_overrides": {}}
+    ]
+  },
+  "approval": {"status": "draft", "sample_id": null, "evidence": null, "scope": null}
+}

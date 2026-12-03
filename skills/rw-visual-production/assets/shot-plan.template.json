@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project_id": null,
+  "design_version": null,
+  "audio": {"path": null, "version": null, "sha256": null, "transcript_source": null, "timing_quality": null},
+  "chapter": {"id": null, "source_interval": null, "timeline_mapping": [], "local_time_basis": null},
+  "preview_fps": 60,
+  "shots": [
+    {
+      "id": null,
+      "local_interval": null,
+      "layout_id": null,
+      "instance_ids": [],
+      "speech_events": [
+        {"id": null, "text": null, "source_evidence": null, "cue_range": null, "basis": null, "method": null, "quality": null, "expected_visual": null}
+      ],
+      "layer_events": [
+        {"id": null, "layer": null, "property": null, "start": null, "duration": null, "initial": null, "final": null, "easing": null, "purpose": null}
+      ],
+      "reading_windows": [
+        {"object_id": null, "planned_readable": null, "planned_stable_interval": null, "planned_exit_start": null, "planned_exit_complete": null, "requirement_source": null, "observed_readable": null, "observation_evidence": null}
+      ],
+      "transition": {"type": null, "overlap": null, "background_clock": null, "boundary_checks": []}
+    }
+  ],
+  "production_status": "planned"
+}

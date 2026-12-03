@@ -1,0 +1,18 @@
+{
+  "project_id": "pixel-farm-sample",
+  "design": {
+    "game_style": {"name": "像素农场", "visual_language": ["明亮米色", "绿色", "像素组件"]},
+    "canvas": {"width": 1920, "height": 1080},
+    "colors": {"background": "#FFF4D6", "primary_text": "#354A2F", "secondary_text": "#64744E", "accent": "#D49A3A"},
+    "components": [{"id": "pixel-label", "corner_style": "square", "border_width": 4}],
+    "fonts": [{"family": "Atkinson Hyperlegible Next", "source_status": "availability_to_check"}]
+  },
+  "assets": [{"id": "farmer-a", "mode": "static_image"}, {"id": "farmer-b", "mode": "static_image"}],
+  "shot": {
+    "id": "spring-planting",
+    "speech": "春季先种防风草。留出浇水通道。收获后再安排补种。",
+    "duration": 8,
+    "events": [{"layer": "ui", "start": 0.2, "duration": 0.6, "initial": 0, "final": 1, "easing": "smootherstep"}]
+  },
+  "status": "planned"
+}

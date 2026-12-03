@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 音画语义审查"
+  short_description: "对照口播与角色、动作和图解，定位语义错配并保留实际证据与不确定性"
+  default_prompt: "使用 $rw-av-semantic-qa 只读审查我指定视频的口播与画面语义，区分确定错误、疑似与未验证事项。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "RW 视频视觉制作"
+  short_description: "从已定口播建立视觉系统、接入动态素材、制作样片并按确认规范分阶段完成画面"
+  default_prompt: "使用 $rw-visual-production，基于我的口播、素材和视觉目标先制作代表性动态样片，确认后继承规范分阶段制作。"

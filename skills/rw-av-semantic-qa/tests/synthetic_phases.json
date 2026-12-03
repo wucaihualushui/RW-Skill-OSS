@@ -1,0 +1,12 @@
+{
+  "dataset": "synthetic_paired_phase_timings",
+  "fps": 60,
+  "cases": [
+    {"id": "diagram-before", "entry": 2.15, "stable_start": 2.4, "exit": 2.85, "stable_frames": 27},
+    {"id": "diagram-after", "entry": 1.95, "stable_start": 2.25, "exit": 2.85, "stable_frames": 36},
+    {"id": "label-before", "entry": 6.55, "stable_start": 6.7, "exit": 6.95, "stable_frames": 15},
+    {"id": "label-after", "entry": 6.05, "stable_start": 6.4, "exit": 6.95, "stable_frames": 33},
+    {"id": "legend-before", "entry": 12.183333333333334, "stable_start": 12.35, "exit": 12.7, "stable_frames": 21},
+    {"id": "legend-after", "entry": 11.566666666666666, "stable_start": 11.8, "exit": 12.7, "stable_frames": 54}
+  ]
+}

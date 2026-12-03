@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目经验归档"
+  short_description: "归档视频制作中的关键取舍与验证，并按制作状态制定项目清理方案。"
+  default_prompt: "用 $rw-project-archive 将本项目的关键决策、返工与验证整理到项目目录，并标明现有证据缺口。"
