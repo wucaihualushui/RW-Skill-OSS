@@ -3,7 +3,6 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import struct
 import subprocess
 import sys
@@ -18,6 +17,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE / 'scripts'))
 import regression as qa
 import protected_scan as scan
+from media_guard import find_media_tool
 from visual_io import VisualError
 
 
@@ -57,7 +57,7 @@ def segment(relation, source=(None, None), target=(None, None)):
 class ProtectedScanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
+        if not find_media_tool('ffmpeg') or not find_media_tool('ffprobe'):
             raise unittest.SkipTest('需要本机 FFmpeg 和 FFprobe')
         cache = PACKAGE / 'tests/.cache'
         cache.mkdir(exist_ok=True)
@@ -67,7 +67,7 @@ class ProtectedScanTests(unittest.TestCase):
         cls.proof = cls.home / 'proof'
         cls.project.mkdir()
         cls.proof.mkdir()
-        tool = shutil.which('ffmpeg')
+        tool = find_media_tool('ffmpeg')
         for name in ['before', 'allowed', 'blip', 'boundary', 'tail']:
             folder = cls.project / (name + '-frames')
             folder.mkdir()

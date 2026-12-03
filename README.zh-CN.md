@@ -1,6 +1,6 @@
 # RW-Skill
 
-[English](README.md) · [贡献指南](CONTRIBUTING.md#中文) · [MIT 许可证](LICENSE)
+[English](README.md) · [贡献指南](CONTRIBUTING.md#中文) · [安全问题反馈](SECURITY.md) · [MIT 许可证](LICENSE)
 
 RW-Skill 提供 9 个可在 Codex 中使用的视频制作与审查 Skill。可以单独用来写稿、精剪或检查，也可以沿文案、口播、画面制作、审查、归档交接材料。每个包自带工作说明，以及该 Skill 需要的模板、输入契约、本地工具和公开测试。Skill 正文为中文，可以用中文或英文发起任务。
 
@@ -30,6 +30,8 @@ npx skills@1.10.0 add /path/to/RW-Skill-OSS --agent codex --skill '*' --copy --y
 
 只装其中一个时，把 `--skill '*'` 换成 `--skill rw-visual-regression`。在 Windows 上，把示例路径换成实际的本地绝对路径并加引号。已有同名 Skill 时，首次体验可使用新项目。
 
+首次运行 `npx` 通常需要从 npm registry 下载安装器。需要完全离线安装时，可按下文手动复制。Linux 已使用 Node.js 24 与 Skills CLI 1.10.0 验证安装。
+
 手动安装时，把完整的 `skills/<name>/` 复制到目标项目的 `.agents/skills/` 下。安装后的入口为 `.agents/skills/<name>/SKILL.md`，同包的脚本和参考文件也要随目录保留。希望跨项目使用时，可安装到 `~/.agents/skills/`。打开项目中的 Codex，输入 `$rw-visual-regression`，也可以在 `/skills` 中查看可用项。 [Codex Skills 官方说明](https://developers.openai.com/codex/skills)
 
 ## 使用示例
@@ -50,11 +52,12 @@ npx skills@1.10.0 add /path/to/RW-Skill-OSS --agent codex --skill '*' --copy --y
 | 渲染或编辑实际作品 | 能处理当前素材的渲染工具或剪辑软件。视觉制作包提供模板和动效计算。 |
 | 可选的本地语音识别 | NumPy 和 `sherpa-onnx` 或 `faster-whisper`，以及有使用权限、已准备在本机的模型。见 [口播剪辑契约](skills/rw-voiceover-production/references/edit-plan.md)。 |
 
-用系统包管理器或 [FFmpeg 官网](https://ffmpeg.org/download.html) 安装 FFmpeg 和 FFprobe。在发行版目录执行：
+从可信系统包管理器或 [FFmpeg 官网](https://ffmpeg.org/download.html) 安装 FFmpeg 和 FFprobe，分别用 `-version` 核对。媒体工具从绝对 PATH 目录选择可执行文件，读取常见的本地单文件媒体，例如 MP4、MOV、MKV 和 WAV。源文件、证据和输出使用项目实际路径。媒体输入不支持网络协议、播放列表和链接路径。在发行版目录创建虚拟环境并测试。
 
 ```sh
-python -m pip install -r requirements.txt
-python -B scripts/test_all.py
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -B scripts/test_all.py
 ```
 
-测试按包独立运行，出现跳过会报告为全量验证未完成。测试使用合成媒体和记录。像素、来源和机器计时检查各有覆盖范围，无法代替实听、实际观看和创作者确认。
+Windows PowerShell 将 `.venv/bin/python` 换成 `& .\.venv\Scripts\python.exe`。运行示例时使用同一个解释器。测试按包独立运行，出现跳过会报告为全量验证未完成。发行检查覆盖 Windows、Linux 和合成媒体。macOS 和实际 ASR 模型运行尚未验证。实听、实际观看和创作者确认各自需要证据。 [依赖许可证范围](THIRD_PARTY.md)

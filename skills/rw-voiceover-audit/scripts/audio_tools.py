@@ -16,11 +16,12 @@ import tempfile
 
 sys.dont_write_bytecode = True
 from audit_voiceover import check_evidence, direct_mappings, interval, keyed, map_interval, shape, text, validate_timing
+from media_guard import MEDIA_INPUT_OPTIONS, find_media_tool
 from voice_io import VoiceError, digest, local_path, no_links, read_json, root_path, scoped_path
 
 
 def capabilities():
-    return {'ffmpeg': shutil.which('ffmpeg'), 'ffprobe': shutil.which('ffprobe'),
+    return {'ffmpeg': find_media_tool('ffmpeg'), 'ffprobe': find_media_tool('ffprobe'),
             'local_asr_modules': {name: importlib.util.find_spec(name) is not None
                                   for name in ('whisper', 'faster_whisper', 'vosk')},
             'fresh_asr_performed': False, 'genuine_audio_listening_by_script': False,
@@ -34,10 +35,10 @@ def number(value, name):
 
 
 def probe(source):
-    tool = shutil.which('ffprobe')
+    tool = find_media_tool('ffprobe')
     if not tool:
         raise VoiceError('本机缺少 FFprobe')
-    command = [tool, '-v', 'error', '-show_format', '-show_streams', '-of', 'json', str(source)]
+    command = [tool, '-v', 'error', *MEDIA_INPUT_OPTIONS, '-show_format', '-show_streams', '-of', 'json', str(source)]
     result = subprocess.run(command, capture_output=True, timeout=60)
     if result.returncode:
         raise VoiceError('无法读取音频：' + result.stderr.decode('utf-8', 'replace')[:500])
@@ -107,9 +108,17 @@ def fresh_output(root, output_dir):
 
 
 def publish(stage, root, output, filename, record):
-    (stage / filename).write_text(json.dumps(record, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     fresh_output(root, output)
-    stage.rename(output)
+    output.mkdir()
+    for entry in sorted(stage.rglob('*')):
+        destination = output / entry.relative_to(stage)
+        if entry.is_dir():
+            destination.mkdir()
+        else:
+            with entry.open('rb') as source, destination.open('xb') as target:
+                shutil.copyfileobj(source, target)
+    with (output / filename).open('x', encoding='utf-8') as report:
+        report.write(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
 
 
 def source_state(path):
@@ -180,7 +189,7 @@ def sample_window(bound, tool, counters, start, end, *, target=None, preview_pcm
     if not bound.covers(end) or rate*channels*4*(end-start) > 96_000_000:
         raise VoiceError('超出音轨时长或本次解码内存上限')
     selection = ['-ss', str(start), '-t', str(end-start), '-map', '0:'+str(bound.stream['index']), '-vn']
-    command = [tool, '-v', 'error', '-nostdin', '-n', '-i', str(bound.path), *selection,
+    command = [tool, '-v', 'error', '-nostdin', '-n', *MEDIA_INPUT_OPTIONS, '-i', str(bound.path), *selection,
                '-c:a', 'pcm_f32le', '-f', 'f32le', 'pipe:1']
     if target is not None:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -214,7 +223,7 @@ def sample_window(bound, tool, counters, start, end, *, target=None, preview_pcm
 
 
 def inspection_tool():
-    tool = shutil.which('ffmpeg')
+    tool = find_media_tool('ffmpeg')
     if not tool:
         raise VoiceError('本机缺少 FFmpeg')
     return tool

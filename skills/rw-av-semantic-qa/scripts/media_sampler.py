@@ -6,12 +6,19 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 
 sys.dont_write_bytecode=True
 from qa_io import QAError,digest,local_path,no_links,root_path,scoped_path
+from media_guard import MEDIA_INPUT_OPTIONS, find_media_tool
+
+
+def run_media(command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+    except subprocess.TimeoutExpired as exc:
+        raise QAError('媒体命令超时，采样未完成') from exc
 
 
 def sample(project_root,input_path,output_dir,basis,times):
@@ -22,10 +29,10 @@ def sample(project_root,input_path,output_dir,basis,times):
     if not source.is_file():raise QAError("源视频不存在")
     if not isinstance(basis,str) or not basis.strip():raise QAError("需要明确版本与时间坐标")
     if not times or len(times)>32 or any(type(t) not in {int,float} or not math.isfinite(t) or t<0 for t in times):raise QAError("每次提供 1—32 个有效秒数")
-    ffprobe,ffmpeg=shutil.which('ffprobe'),shutil.which('ffmpeg')
+    ffprobe,ffmpeg=find_media_tool('ffprobe'),find_media_tool('ffmpeg')
     if not ffprobe or not ffmpeg:raise QAError("本机缺少 FFprobe 或 FFmpeg；可改做文本／索引检查")
-    probe_command=[ffprobe,'-v','error','-show_format','-show_streams','-of','json',str(source)]
-    probe=subprocess.run(probe_command,capture_output=True,text=True,encoding='utf-8',errors='replace')
+    probe_command=[ffprobe,'-v','error',*MEDIA_INPUT_OPTIONS,'-show_format','-show_streams','-of','json',str(source)]
+    probe=run_media(probe_command)
     if probe.returncode:raise QAError("FFprobe 无法读取源文件："+probe.stderr[:500])
     metadata=json.loads(probe.stdout);video=next((s for s in metadata.get('streams',[]) if s.get('codec_type')=='video' and not s.get('disposition',{}).get('attached_pic')),None)
     if video is None:raise QAError("源文件没有视频流")
@@ -36,8 +43,8 @@ def sample(project_root,input_path,output_dir,basis,times):
     manifest={'schema_version':'1.0','sampled_at':datetime.now(timezone.utc).isoformat(),'time_basis':basis,'source':{'path':str(source),'sha256':source_hash,'bytes':before[0],'mtime_ns':before[1]},'probe_command':probe_command,'probe':metadata,'audio_listened':False,'frames':[],'limits':'抽帧不等于视觉观察；没有听辨音频；仅覆盖列出的 PTS。'}
     for number,second in enumerate(times,1):
         target=output/f'frame-{number:03d}.png'
-        command=[ffmpeg,'-hide_banner','-nostdin','-loglevel','info','-copyts','-ss',str(second),'-i',str(source),'-map','0:'+str(video['index']),'-an','-vf','scale=1280:-2,showinfo','-frames:v','1','-fps_mode','passthrough','-n',str(target)]
-        process=subprocess.run(command,capture_output=True,text=True,encoding='utf-8',errors='replace')
+        command=[ffmpeg,'-hide_banner','-nostdin','-loglevel','info','-copyts','-ss',str(second),*MEDIA_INPUT_OPTIONS,'-i',str(source),'-map','0:'+str(video['index']),'-an','-vf','scale=1280:-2,showinfo','-frames:v','1','-fps_mode','passthrough','-n',str(target)]
+        process=run_media(command)
         matches=re.findall(r'\bn:\s*0\s+pts:\s*-?\d+\s+pts_time:([-+.0-9eE]+)',process.stderr)
         actual=float(matches[0]) if matches else None
         row={'id':f'f{number:03d}','requested_seconds':second,'actual_pts_seconds':actual,'path':str(target),'exit_code':process.returncode,'command':command,'stderr':process.stderr,'sha256':digest(target) if target.is_file() else None,'visual_reviewed_by_sampler':False}

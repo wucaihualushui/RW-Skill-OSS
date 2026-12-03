@@ -4,7 +4,7 @@ Agent 整理小型计划，用户不必填 JSON。保留原声和现有版本。
 
 ## 新版输出
 
-Python 3.10+、PATH 上的 FFmpeg／FFprobe。源是明确的一条音轨、单声道或立体声。照基准采样率和声道处理。供体若与基准的采样率或声道不一致，先生成有明确来源的同格式副本。默认保留基准的 16／24／32 位整数 PCM 位深，压缩源或其他位深默认导出 24 位，也可在计划中指定。保护区的精确比对使用本次处理格式下的解码 PCM。
+使用 Python 3.12+ 及可信绝对 PATH 目录中的 FFmpeg／FFprobe。媒体入口支持常见的本地单文件容器。计划、源音频、输出路径及模型使用本地路径，拒绝网络路径及符号链接／目录联接。源是明确的一条音轨、单声道或立体声。照基准采样率和声道处理。供体若与基准的采样率或声道不一致，先生成有明确来源的同格式副本。默认保留基准的 16／24／32 位整数 PCM 位深，压缩源或其他位深默认导出 24 位，也可在计划中指定。保护区的精确比对使用本次处理格式下的解码 PCM。媒体命令单次超时后报告未完成。
 
 `python -B <Skill目录>/scripts/voiceover.py render --plan <计划.json> --source-root <已授权音源根> --output-dir <新目录>`
 
@@ -52,6 +52,7 @@ Python 3.10+、PATH 上的 FFmpeg／FFprobe。源是明确的一条音轨、单�
 - 对需要确定字尾的操作，可用本机经过验证的只读规则，在同一坐标下核对样本帧、尾音保护和来源条件。工具不足时按本入口及已登记保护区核查，只有 ASR 或 RMS 证据的候选交人工复听。
 - 复听片段可用已安装的 `rw-voiceover-audit` 的 `audio_tools.py inspect ... --preview`。把前后片段剪在各自对应语境，保留声速、声道与增益。播放副本边缘不表示原声边界。
 - 可选 `python -B <Skill目录>/scripts/transcribe.py --input <口播> --engine paraformer --model <本地模型目录> --start <秒> --end <秒>` 将近似时间、转写和覆盖范围输出到标准输出。支持本地 Paraformer（`sherpa_onnx`）及 Whisper（`faster_whisper`），两者均需 NumPy、兼容运行时和已存在模型。Whisper 默认中文，可覆盖 `--language`。参考时间属于模型窗口，听感和真实发音仍按证据决定。
+- Windows 的 Paraformer 可显式指定 `--runtime-dir`，它会加载该目录的原生 ONNX Runtime DLL。只使用用户指定、来源可信的已安装运行时目录。项目素材目录和外部附件中的 DLL 不能作为自动回退。
 
 ## 交接
 

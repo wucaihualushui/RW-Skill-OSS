@@ -43,7 +43,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertRegex(entry, r"(?m)^license: MIT$")
 
     def test_local_markdown_links_exist_inside_distribution(self):
-        docs = [*ROOT.glob("*.md"), *ROOT.glob("skills/**/*.md")]
+        docs = [*ROOT.glob("*.md"), *ROOT.glob("skills/**/*.md"), *ROOT.glob("examples/**/*.md"),
+                *ROOT.glob(".github/**/*.md")]
         for path in docs:
             text = re.sub(r"(?ms)^```.*?^```", "", path.read_text(encoding="utf-8"))
             for link in re.findall(r"\]\(([^)]+)\)", text):
@@ -52,3 +53,8 @@ class DistributionTests(unittest.TestCase):
                     with self.subTest(document=path.relative_to(ROOT), link=link):
                         resolved = (path.parent / target).resolve()
                         self.assertTrue(resolved.is_relative_to(ROOT) and resolved.exists())
+
+    def test_media_guards_match_across_independent_packages(self):
+        names = ('rw-av-semantic-qa', 'rw-visual-regression', 'rw-voiceover-audit', 'rw-voiceover-production')
+        guards = {(ROOT / 'skills' / name / 'scripts' / 'media_guard.py').read_bytes() for name in names}
+        self.assertEqual(1, len(guards))

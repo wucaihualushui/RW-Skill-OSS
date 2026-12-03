@@ -2,9 +2,9 @@
 from fractions import Fraction
 import hashlib
 import re
-import shutil
 
 from media_compare import frame_images, run, save_panel
+from media_guard import MEDIA_INPUT_OPTIONS, find_media_tool
 from timing import frame_index, origin, rational, seconds
 from visual_io import VisualError
 
@@ -31,7 +31,7 @@ def decode_hashes(path, meta, rect, start, end):
     base, time_base = origin(meta), rational(meta['time_base'])
     seek = max(base, expected[0]['pts'] - 1)
     format_start = rational(meta.get('probe', {}).get('format', {}).get('start_time', str(min(0, base))))
-    tool = shutil.which('ffmpeg')
+    tool = find_media_tool('ffmpeg')
     if not tool:
         raise VisualError('缺少 FFmpeg')
     command = [tool, '-hide_banner', '-nostdin', '-loglevel', 'error', '-copyts']
@@ -42,7 +42,7 @@ def decode_hashes(path, meta, rect, start, end):
     filters = (f'settb=expr={time_base},trim=start_pts={expected[0]["ticks"]}:end_pts={expected[-1]["ticks"] + 1},'
                f'crop={width}:{height}:{x}:{y}:exact=1,format=rgba')
     command += ['-t', seconds(expected[-1]['pts'] + time_base / 2 - read_origin + 1),
-                '-noautorotate', '-i', str(path), '-map', '0:' + str(meta['video_index']), '-an',
+                '-noautorotate', *MEDIA_INPUT_OPTIONS, '-i', str(path), '-map', '0:' + str(meta['video_index']), '-an',
                 '-vf', filters, '-frames:v', str(len(expected) + 1), '-fps_mode', 'passthrough',
                 '-enc_time_base:v', str(time_base), '-c:v', 'rawvideo', '-pix_fmt', 'rgba',
                 '-f', 'framehash', '-hash', 'sha256', 'pipe:1']

@@ -3,12 +3,14 @@
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills/rw-visual-regression/scripts"))
+from media_guard import find_media_tool
+
 COUNT = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
 
 
@@ -17,12 +19,15 @@ def check_dependencies():
         raise RuntimeError("Use Python 3.12 or newer for the full test suite.")
     from PIL import Image, __version__ as pillow_version
 
-    for tool in ("ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
+    tools = {name: find_media_tool(name) for name in ("ffmpeg", "ffprobe")}
+    for tool, executable in tools.items():
+        if not executable:
             raise RuntimeError(f"{tool} is required on PATH.")
-        version = subprocess.check_output([tool, "-version"], text=True, encoding="utf-8", errors="replace")
+        version = subprocess.check_output([executable, "-version"], text=True, encoding="utf-8",
+                                          errors="replace", timeout=15)
         print(version.splitlines()[0], flush=True)
-    encoders = subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True, encoding="utf-8")
+    encoders = subprocess.check_output([tools["ffmpeg"], "-hide_banner", "-encoders"],
+                                       text=True, encoding="utf-8", timeout=15)
     for encoder in ("ffv1", "libx264", "png", "pcm_s16le"):
         if not re.search(rf"^\s+[VA][.A-Z]+\s+{encoder}\s", encoders, re.MULTILINE):
             raise RuntimeError(f"The FFmpeg build must include the {encoder} encoder.")
@@ -62,5 +67,5 @@ def main():
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ImportError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         raise SystemExit(str(exc)) from exc

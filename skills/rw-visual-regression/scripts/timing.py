@@ -1,7 +1,7 @@
 """Exact source-PTS indexing and conservative half-open frame-start boundaries."""
 from fractions import Fraction
 import json
-import shutil
+from media_guard import MEDIA_INPUT_OPTIONS, find_media_tool
 from visual_io import VisualError
 
 
@@ -105,9 +105,9 @@ def select_index(rows,start,end,tb,source_origin,first_only=False):
 
 def read_index_rows(path, meta, seek, stop, tb, run):
     interval=('' if seek<0 else seconds(seek))+'%'+seconds(stop)
-    tool=shutil.which('ffprobe')
+    tool=find_media_tool('ffprobe')
     if not tool:raise VisualError('缺少 FFprobe 时间索引能力')
-    command=[tool,'-v','error','-select_streams',str(meta['video_index']),'-read_intervals',interval,'-show_frames',
+    command=[tool,'-v','error',*MEDIA_INPUT_OPTIONS,'-select_streams',str(meta['video_index']),'-read_intervals',interval,'-show_frames',
              '-show_entries','frame=pts,best_effort_timestamp,duration,pkt_duration','-of','json',str(path)]
     response=run(command)
     if len(response.stdout)>16*1024*1024:raise VisualError('时间索引超过上限，请分批检查')

@@ -22,7 +22,7 @@ def local_path(raw):
 
 
 def no_links(path):
-    for p in [path,*path.parents]:
+    for p in (*reversed(path.parents), path):
         if p.is_symlink() or getattr(p,"is_junction",lambda:False)():raise VoiceError("不跟随符号链接或目录联接")
 
 
@@ -39,11 +39,13 @@ def scoped_path(raw,base,roots):
     no_links(path)
     resolved=path.resolve()
     if not any(resolved.is_relative_to(r) for r in roots):raise VoiceError("解析后的路径越界")
+    if not resolved.is_file():raise VoiceError("需要可读取的本地普通文件")
     return resolved
 
 
 def read_json(path):
     path=local_path(path);no_links(path)
+    if not path.is_file():raise VoiceError("JSON 输入须为本地普通文件")
     return json.loads(path.read_text(encoding="utf-8-sig"),object_pairs_hook=pairs,parse_constant=lambda v:(_ for _ in ()).throw(VoiceError("非法 JSON 数值："+v)))
 
 

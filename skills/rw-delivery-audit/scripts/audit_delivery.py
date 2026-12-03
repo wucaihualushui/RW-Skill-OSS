@@ -46,7 +46,11 @@ def object_pairs(pairs):
 
 
 def load_input(path):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=object_pairs,
+    source = local_lexical_path(path)
+    reject_link_chain(source)
+    if not source.is_file():
+        raise InputError("清单输入须为可读取的本地普通文件")
+    return json.loads(source.read_text(encoding="utf-8-sig"), object_pairs_hook=object_pairs,
                       parse_constant=lambda value: (_ for _ in ()).throw(InputError("非法 JSON 常量：" + value)))
 
 
@@ -186,12 +190,10 @@ def local_lexical_path(raw):
     return Path(os.path.abspath(value))
 
 
-def reject_link_chain(path, stop=()):
-    for part in [path, *path.parents]:
+def reject_link_chain(path):
+    for part in (*reversed(path.parents), path):
         if part.is_symlink() or getattr(part, "is_junction", lambda: False)():
             raise InputError("不跟随符号链接或目录联接")
-        if part in stop:
-            break
 
 
 def audit_root(raw):
@@ -210,7 +212,7 @@ def allowed_path(raw, base, roots):
     if not any(lexical.is_relative_to(root) for root in roots):
         raise InputError("路径越出本次允许读取的根目录")
     # Check links before resolve(), which would otherwise traverse the target.
-    reject_link_chain(lexical, roots)
+    reject_link_chain(lexical)
     resolved = lexical.resolve()
     if not any(resolved.is_relative_to(root) for root in roots):
         raise InputError("解析后的路径越界")
@@ -289,6 +291,8 @@ def audit(data, project_root, evidence_roots=(), as_of=None, max_evidence_bytes=
         result = {"id": item["id"], "actor": item["actor"], "valid": False, "declared_path": item["path"]}
         try:
             path = allowed_path(item["path"], root, roots)
+            if not path.is_file():
+                raise InputError("证据须为可读取的本地普通文件")
             if path.stat().st_size > max_evidence_bytes:
                 raise InputError("证据文件超过读取上限，请提供可定位的合法摘录")
             blob = path.read_bytes()
@@ -504,6 +508,8 @@ def inventory(project_root, recursive=False, suffixes=(), max_files=10000, hash_
                 break
             try:
                 safe = allowed_path(str(path), root, [root])
+                if not safe.is_file():
+                    raise InputError("清点目标须为本地普通文件")
                 stat = safe.stat()
                 row = {"path":str(safe), "relative_path":safe.relative_to(root).as_posix(), "bytes":stat.st_size, "mtime_ns":stat.st_mtime_ns}
                 if hash_files:

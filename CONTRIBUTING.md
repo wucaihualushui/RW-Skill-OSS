@@ -2,6 +2,8 @@
 
 For a proposed change, identify the skill, the intended behavior, and a small way to reproduce the issue. Include the Python and FFmpeg versions for media bugs. Keep code, `SKILL.md`, and input contracts consistent. When a script changes, exercise the public entry point, an accepted case, and a rejected case.
 
+Use the repository's GitHub **Issues** tab for installation, documentation and behavior bugs. Follow [private reporting instructions](SECURITY.md) for security issues. The bug template asks for the skill, version, environment and a synthetic example.
+
 Use synthetic fixtures or assets you are authorized to redistribute. Explain where a third-party fixture comes from and what allows redistribution. Keep real project files, review transcripts, personal identifiers, credentials, machine-specific paths, and large generated outputs out of the repository.
 
 Run `python -m pip install -r requirements.txt` and `python -B scripts/test_all.py`. If installation metadata changes, install into a clean project and confirm discovery in Codex. For a focused test, use `python -B -m unittest discover -s skills/<name>/tests -v` when that package has a `tests/` directory.
@@ -13,6 +15,8 @@ By contributing material, you confirm that you can distribute it under this proj
 ## 中文
 
 提交问题或改动时，说明涉及哪个 Skill、预期行为，以及最短的复现步骤。媒体问题附上 Python、FFmpeg 版本。改脚本时同步检查 `SKILL.md` 和输入契约，并运行正常入口的正反案例。
+
+安装、文档和普通功能问题可使用 GitHub 仓库的 **Issues**。安全问题请按 [私下反馈说明](SECURITY.md) 处理。问题模板会提示填写 Skill、版本、环境和合成示例。
 
 优先使用合成测试素材。使用第三方素材时注明来源和允许再分发的依据。真实项目文件、审片或聊天原文、个人标识、凭据、本机路径和大量生成物留在各自原处。
 

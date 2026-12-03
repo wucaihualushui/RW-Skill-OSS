@@ -8,12 +8,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PACKAGE = Path(__file__).resolve().parents[1]
 SCRIPT = PACKAGE / 'scripts/audit_delivery.py'
 SPEC = importlib.util.spec_from_file_location('delivery_provenance_guard', SCRIPT)
 qa = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(qa)
+
+
+class ManifestBoundaryTests(unittest.TestCase):
+    def test_network_manifest_is_rejected_before_file_access(self):
+        with patch.object(Path, 'read_text', side_effect=AssertionError('unexpected file access')):
+            with self.assertRaises(qa.InputError):
+                qa.load_input('//example.invalid/manifest.json')
 
 
 def sha(path):

@@ -1,6 +1,6 @@
 # RW-Skill
 
-[简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [MIT license](LICENSE)
 
 RW-Skill is a collection of nine Agent Skills for making and reviewing edited videos with Codex. Use one skill for a focused task, or hand evidence from script writing to voiceover, visual production, review, and archiving. Each package contains instructions and any associated templates, input contracts, local tools, and public tests. The skill instructions are written in Chinese. You can give Codex your task in either language.
 
@@ -30,6 +30,8 @@ npx skills@1.10.0 add /path/to/RW-Skill-OSS --agent codex --skill '*' --copy --y
 
 Use `--skill rw-visual-regression` in place of `--skill '*'` to install one. On Windows, substitute a quoted absolute path to the local repository. Use a new project for a first install if you already have a skill with the same name.
 
+The first `npx` invocation normally fetches the installer from the npm registry. For a fully offline install, copy the package directories manually as described below. Linux installation was tested with Node.js 24 and Skills CLI 1.10.0.
+
 For a manual install, copy the full `skills/<name>/` directory into `<your-project>/.agents/skills/`. The result should be `.agents/skills/<name>/SKILL.md` with its sibling resources. To reuse the skill across projects, Codex also supports `~/.agents/skills/`. Open Codex in the project, type `$rw-visual-regression`, or select a skill from `/skills`. [Codex Skills documentation](https://developers.openai.com/codex/skills)
 
 ## Try it
@@ -50,11 +52,12 @@ For a runnable first comparison, see the [synthetic visual regression example](e
 | Render or edit a real project | A renderer or editor that supports your source assets. The visual production skill includes planning templates and motion calculations. |
 | Use optional local speech recognition | NumPy plus either `sherpa-onnx` for Paraformer or `faster-whisper`. Supply local model files you have permission to use. See the [voiceover contract](skills/rw-voiceover-production/references/edit-plan.md). |
 
-Install FFmpeg and FFprobe with your package manager or from the [FFmpeg project](https://ffmpeg.org/download.html). From this repository, install the test dependency and run all tests.
+Install FFmpeg and FFprobe from a trusted package manager or the [FFmpeg project](https://ffmpeg.org/download.html). Verify both with `-version`. The tools use executables in absolute `PATH` directories and read common self-contained local media such as MP4, MOV, MKV and WAV. Use a physical project path for source files, evidence and outputs. Network protocols, playlists, and linked paths are outside the supported media input boundary. From the repository, create a virtual environment and run the tests.
 
 ```sh
-python -m pip install -r requirements.txt
-python -B scripts/test_all.py
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -B scripts/test_all.py
 ```
 
-The runner uses independent processes for each package and reports any skips as an incomplete run. The fixtures use synthetic media and records. Pixel checks, provenance, and machine timing are evidence for specific questions. Listening, visual judgment and creator acceptance require their own evidence.
+On Windows PowerShell, use `& .\.venv\Scripts\python.exe` in place of `.venv/bin/python`. Run the example with the same interpreter. The runner reports any skips as incomplete. Automated tests use synthetic media and records. Windows and Linux are covered by the release checks. macOS and model-backed ASR have yet to be tested for this release. Listening, visual judgment and creator acceptance require their own evidence. [Dependency terms](THIRD_PARTY.md)

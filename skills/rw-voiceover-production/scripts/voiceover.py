@@ -8,7 +8,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from audio_io import AudioError, decode, digest, encode_wav, local_file, probe, unique_json_keys
+from audio_io import AudioError, decode, digest, encode_wav, local_file, local_path, probe, unique_json_keys
 
 
 PCM_FORMATS = {16: "s16le", 24: "s24le", 32: "s32le"}
@@ -319,16 +319,15 @@ def audit_segments(copies, rate):
 
 
 def render(plan_path, source_roots, output):
-    plan_path = plan_path.resolve(strict=True)
+    plan_path = local_file(plan_path, Path.cwd())
     raw_plan = plan_path.read_bytes()
     data = json.loads(raw_plan.decode("utf-8-sig"), object_pairs_hook=unique_json_keys)
     fields(data, ("schema_version", "mode", "base", "sources", "sample_rate", "edits"),
            ("allow_retime", "allowed", "protected", "pcm_bits", "chapters"))
     require(data["schema_version"] == "1.0", "不支持该剪辑计划版本。")
-    roots = [path.resolve(strict=True) for path in source_roots] or [plan_path.parent]
+    roots = [local_path(path, Path.cwd()) for path in source_roots] or [plan_path.parent]
     require(all(path.is_dir() for path in roots), "source-root 必须为读取目录。")
-    require(not output.is_symlink(), "输出目录不得是符号链接。")
-    output = output.resolve()
+    output = local_path(output, Path.cwd())
     require(not output.exists() and output.parent.is_dir(), "输出需要位于已存在目录下的新位置。")
     with tempfile.TemporaryDirectory(prefix=".rw-voiceover-", dir=output.parent) as temporary:
         scratch = Path(temporary)
@@ -414,7 +413,7 @@ def main():
     except (AudioError, OSError, KeyError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    print(json.dumps({"output": str(args.output_dir.resolve()), "frames": report["output"]["frames"],
+    print(json.dumps({"output": str(local_path(args.output_dir, Path.cwd())), "frames": report["output"]["frames"],
                       "technical_verification": report["technical_verification"],
                       "auditory_acceptance": report["auditory_acceptance"]}, ensure_ascii=False))
     return 0

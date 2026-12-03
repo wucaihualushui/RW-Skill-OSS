@@ -3,6 +3,7 @@
 根：schema_version、before、after、task、alignment、checks、technical、audio。未知字段拒绝。
 
 - before／after：`path / version / sha256`。sha256 为 null 或指定内容值，本轮始终计算；素材只在 root 内读取。
+- 视频使用常见的本地单文件容器，如 MP4、MOV、MKV。播放列表、网络协议和符号链接／目录联接不能作为读入入口。FFmpeg／FFprobe 使用可信的绝对 PATH 目录。
 - task：`path / sha256 / excerpt`，读取原始任务或其有来源的本地保留副本；excerpt 必须真实存在。
 - alignment：`method / offset_seconds / tolerance_seconds / evidence`。method 为 same_timeline、fixed_offset、unresolved。`after_relative = before_relative + offset_seconds`，两侧分别相对各文件首个可靠视频 PTS；same_timeline 必须偏移 0。非零源起点不能直接当成内容偏移。tolerance_seconds 为允许 PTS 误差，不能冒充语义误差。evidence 为 null 或同 task 结构；fixed_offset 必须有实际证据。unresolved 不比较像素或对应音频。
 - checks：数组，每项 `id / role / rect / start / end / sampling / objective / reference / tolerance / continuity / semantic_goal`。role 为 target、protected、undefined。rect 为原生 x,y,width,height；start、end 为 before 视频相对秒的半开区间 `[start,end)`，按帧呈现起点归属。静态图两者为 0。范围从帧中间开始时不包含此前已开始呈现的帧，不等于任意时刻的屏幕快照；需覆盖该帧时显式包含其起点。

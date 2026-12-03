@@ -1,15 +1,16 @@
 """Synthetic PCM tests for the local editor. Real cases run separately."""
 import json
-import shutil
 import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from audio_io import AudioError, digest
+from audio_io import AudioError, digest, local_file
+from media_guard import find_media_tool
 from voiceover import render
 
 
@@ -18,7 +19,14 @@ def edit(kind, start, end, **options):
             "note": "synthetic fixture", **options}
 
 
-@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe required")
+class SourcePathBoundaryTests(unittest.TestCase):
+    def test_network_path_is_rejected_before_filesystem_probe(self):
+        with patch.object(Path, 'is_symlink', side_effect=AssertionError('unexpected filesystem probe')):
+            with self.assertRaises(AudioError):
+                local_file('//example.invalid/speech.wav', Path.cwd())
+
+
+@unittest.skipUnless(find_media_tool("ffmpeg") and find_media_tool("ffprobe"), "FFmpeg and FFprobe required")
 class VoiceoverRenderTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="rw-voiceover-test-")

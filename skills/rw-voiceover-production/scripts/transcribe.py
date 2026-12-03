@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from audio_io import AudioError, decode, digest, local_file
+from audio_io import AudioError, decode, digest, local_file, local_path
 
 
 RATE = 16000
@@ -97,7 +97,9 @@ def transcribe(args):
         raise AudioError("转写分窗长度至少 1 秒。")
     source = local_file(str(args.input), Path.cwd())
     checksum = digest(source)
-    model = args.model.resolve(strict=True)
+    model = local_path(args.model, Path.cwd())
+    if not model.is_dir():
+        raise AudioError("需要已存在的本地 ASR 模型目录。")
     files = model_files(model, args.engine)
     version, recognize = load_model(model, files, args.engine, args.language)
     options = ["-ac", "1", "-ar", str(RATE), "-ss", str(args.start)]
@@ -135,6 +137,8 @@ def main():
     parser.add_argument("--runtime-dir", type=Path, help="Windows 上的本地 ONNX Runtime DLL 目录")
     args = parser.parse_args()
     try:
+        if args.runtime_dir is not None and args.engine != "paraformer":
+            raise AudioError("runtime-dir 只用于 Paraformer 的本地 ONNX Runtime。")
         with model_runtime(args.runtime_dir):
             output = transcribe(args)
     except (AudioError, OSError, ImportError, RuntimeError, ValueError) as exc:

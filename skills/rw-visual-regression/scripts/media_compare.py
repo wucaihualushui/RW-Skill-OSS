@@ -5,11 +5,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 from PIL import Image, ImageChops, ImageStat, ImageDraw
 from visual_io import VisualError, digest
 from timing import timeline,origin,rational,seconds,frame_index,snap_epsilon
+from media_guard import MEDIA_INPUT_OPTIONS, find_media_tool
 
 MAX_BYTES = 128*1024*1024
 IMAGE_SUFFIXES = {'.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff'}
@@ -31,9 +31,9 @@ def probe(path):
             if getattr(im,'n_frames',1) != 1: raise VisualError('多帧图片请按视频检查')
             return {'kind':'image','width':im.width,'height':im.height,'fps':None,'duration':None,
                     'audio_presence':False,'orientation':im.getexif().get(274,1),'mode':im.mode}
-    tool=shutil.which('ffprobe')
+    tool=find_media_tool('ffprobe')
     if not tool: raise VisualError('缺少 FFprobe')
-    cmd=[tool,'-v','error','-show_format','-show_streams','-of','json',str(path)]
+    cmd=[tool,'-v','error',*MEDIA_INPUT_OPTIONS,'-show_format','-show_streams','-of','json',str(path)]
     data=json.loads(run(cmd).stdout);video=next((s for s in data['streams'] if s.get('codec_type')=='video' and not s.get('disposition',{}).get('attached_pic')),None)
     if video is None: raise VisualError('文件没有视频画面')
     audios=[s for s in data['streams'] if s.get('codec_type')=='audio']
@@ -56,7 +56,7 @@ def frame_images(path,meta,rect,start,end,mode,times):
     if mode=='image': raise VisualError('视频不能以单张静态图模式冒充检查')
     source_tb=rational(meta['time_base'])
     if start<0: raise VisualError('检查起点早于源视频起点')
-    tool=shutil.which('ffmpeg')
+    tool=find_media_tool('ffmpeg')
     if not tool: raise VisualError('缺少 FFmpeg')
     frame_size=w*h*4;cap=min(1000,MAX_BYTES//frame_size)
     if cap<1: raise VisualError('ROI 单帧超过内存上限')
@@ -78,7 +78,7 @@ def frame_images(path,meta,rect,start,end,mode,times):
         fast_seek=base==0 and format_start==0 and seek>=0
         if fast_seek:cmd+=['-ss',seconds(seek)]
         read_origin=seek if fast_seek else format_start
-        cmd+=['-t',seconds(trim_end-read_origin+1),'-noautorotate','-i',str(path),
+        cmd+=['-t',seconds(trim_end-read_origin+1),'-noautorotate',*MEDIA_INPUT_OPTIONS,'-i',str(path),
              '-map','0:'+str(meta['video_index']),'-an','-vf',filters,'-frames:v',str(len(expected)+1),'-fps_mode','passthrough','-c:v','rawvideo','-pix_fmt','rgba','-f','rawvideo','pipe:1']
         decoded=run(cmd);commands.append(index_command)
         if 'end_index_command' in proof:
@@ -179,12 +179,12 @@ def save_panel(before,after,path,label):
 
 
 def audio_hash(path,meta,start=None,end=None):
-    stream=meta['audio_streams'][0];tool=shutil.which('ffmpeg')
+    stream=meta['audio_streams'][0];tool=find_media_tool('ffmpeg')
     if not tool: raise VisualError('缺少 FFmpeg')
     base=origin(meta);filters=[]
     if start is not None:filters.append('atrim=start='+seconds(base+rational(start))+':end='+seconds(base+rational(end)))
     filters+=['aformat=sample_fmts=flt','ashowinfo']
-    command=[tool,'-hide_banner','-v','info','-nostdin','-copyts','-i',str(path),'-map','0:'+str(stream['index']),'-vn','-af',','.join(filters),'-c:a','pcm_f32le','-f','hash','-hash','sha256','pipe:1']
+    command=[tool,'-hide_banner','-v','info','-nostdin','-copyts',*MEDIA_INPUT_OPTIONS,'-i',str(path),'-map','0:'+str(stream['index']),'-vn','-af',','.join(filters),'-c:a','pcm_f32le','-f','hash','-hash','sha256','pipe:1']
     response=run(command);text=response.stdout.decode('utf-8','replace');match=re.search(r'SHA256=([a-fA-F0-9]{64})',text)
     if not match:raise VisualError('没有取得音频解码指纹')
     entries=[(float(t),int(n)) for t,n in re.findall(r'\bn:\s*\d+\s+pts:\s*-?\d+\s+pts_time:([-+.0-9eE]+).*?nb_samples:(\d+)',response.stderr.decode('utf-8','replace'))]

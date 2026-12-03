@@ -2,7 +2,6 @@
 
 from array import array
 from pathlib import Path
-from shutil import which
 import sys
 import tempfile
 import unittest
@@ -11,11 +10,23 @@ import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import audio_tools as audio
+from media_guard import find_media_tool
 from voice_io import VoiceError, digest
 
 
-@unittest.skipUnless(which('ffmpeg') and which('ffprobe'), '需要 FFmpeg 与 FFprobe')
+@unittest.skipUnless(find_media_tool('ffmpeg') and find_media_tool('ffprobe'), '需要 FFmpeg 与 FFprobe')
 class VoiceoverBatchTests(unittest.TestCase):
+    def test_output_claim_must_succeed_even_after_freshness_check(self):
+        self.out.mkdir()
+        (self.out / 'existing.txt').write_text('keep', encoding='utf-8')
+        stage = self.home / 'stage'
+        stage.mkdir()
+        with patch.object(audio, 'fresh_output', return_value=self.out):
+            with self.assertRaises(FileExistsError):
+                audio.publish(stage, self.root, self.out, 'batch.json', {})
+        self.assertEqual('keep', (self.out / 'existing.txt').read_text(encoding='utf-8'))
+        self.assertFalse((self.out / 'batch.json').exists())
+
     def setUp(self):
         work = tempfile.TemporaryDirectory(prefix='voice-batch-')
         self.addCleanup(work.cleanup)
