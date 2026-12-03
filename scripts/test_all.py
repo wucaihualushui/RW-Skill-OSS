@@ -65,6 +65,8 @@ def main():
 
 
 if __name__ == "__main__":
+    # Keep suite output printable on terminals with a limited encoding.
+    sys.stdout.reconfigure(errors="backslashreplace")
     try:
         raise SystemExit(main())
     except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as exc:

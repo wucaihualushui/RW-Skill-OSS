@@ -54,4 +54,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
       - name: Run all tests
-        run: python -B scripts/test_all.py
+        run: python -B -X utf8 scripts/test_all.py
