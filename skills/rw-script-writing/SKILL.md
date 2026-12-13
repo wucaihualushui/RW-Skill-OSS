@@ -23,4 +23,4 @@ license: MIT
 
 ## 上下游交接
 
-输出是文案讨论、结构、文本或文本审查。以标题或封面为输入时，只用于理解文案开头的承诺。封面与画面制作交 `rw-visual-production`，实际录音的剪修和听审分别交 `rw-voiceover-production` 与 `rw-voiceover-audit`。口播与成片画面是否对应交 `rw-av-semantic-qa`，需要把反馈整理成修改指令时交 `rw-change-brief`，项目经验归档交 `rw-project-archive`。
+输出是文案讨论、结构、文本或文本审查。进入录制或口播制作时，在已有项目记录指向创作者实际确认的非空可读稿，附版本或云端修订及可读快照。占位文件和待审稿仍标各自状态。以标题或封面为输入时，只用于理解文案开头的承诺。封面与画面制作交 `rw-visual-production`，实际录音的剪修和听审分别交 `rw-voiceover-production` 与 `rw-voiceover-audit`。口播与成片画面是否对应交 `rw-av-semantic-qa`，需要把反馈整理成修改指令时交 `rw-change-brief`，项目经验归档交 `rw-project-archive`。

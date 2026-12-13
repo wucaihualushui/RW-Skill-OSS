@@ -55,7 +55,7 @@ python -B <Skill目录>/scripts/audit_delivery.py audit --root <目录> --input 
 - artifact.stage 为 project、source、chapter、assembly、postprocess、final 或 unknown。工程用实际文件／清单表示，目录本身不作为可计算身份的文件。派生阶段缺来源记录，或明确 unknown 时保留待确认。阶段是调用方根据记录的声明。
 - lineage.operation 为非空制作步骤描述，例如 export、concat、postprocess、reencode。source_list_complete 为布尔值，表示调用方是否已核实输入列表完整。登记 stage 的新记录须明确提供完整性，缺省保留待确认；旧记录省略时仍只核对已声明集合，不证明穷尽所有来源。
 - lineage.content_evidence_id 可引用已声明的媒体／内容比较报告。脚本只核对该报告文件和摘录，输出 provided_report_requires_review，既不重跑，也不把它当作人工接受。引用报告无效会阻断相关声明链。
-- deliverable.required_source_ids 为本次任务明确要求保留的修复文件 ID 数组。程序检查它们是否出现在候选自身或其传递上游链，不能从版本号自动生成期望。图关系只能证明声明中包含该来源，内容中是否保留修复仍需独立比较。
+- deliverable.required_source_ids 为本次用户要求保留在该媒体来源链的文件 ID 数组，包括必要修复与应进入实际混音的声音来源。独立 SRT 按相应交付文件记录，可用独立交付组。程序检查它们是否出现在候选自身或其传递上游链，不能从版本号自动生成期望。图关系只能证明声明中包含该来源，内容中是否保留修复仍需独立比较。
 - 根 scope_definitions 可登记局部范围，每项 id、artifact_id、description。ID 不能覆盖 overall／audio／visual／content。可选 time_window 为 start、end（有限秒数且 0 <= start < end）和 basis（具体版本的章节／全片／预览坐标）。缺乏精确端点时仅写描述，不生成数值边界。
 
 事件与 required_scopes 继续引用范围字符串。启用 scope_definitions 后，自定义人工范围必须已定义，且事件必须属于该定义的文件。J1 只确认 J1，多个局部确认也不自动合成整体接受；某文件的 overall 不覆盖其他文件的局部定义。不做时间范围并集或自动跨版本验收迁移。
